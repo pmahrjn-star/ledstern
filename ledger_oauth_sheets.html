@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0e0e10;--surface:#18181c;--surface2:#222228;--border:#2e2e38;
+  --accent:#6ee7b7;--accent2:#f59e0b;--danger:#f87171;--info:#93c5fd;
+  --text:#f4f4f5;--muted:#71717a;
+  --font:'Syne',sans-serif;--mono:'DM Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;min-height:600px}
+.app{display:flex;flex-direction:column;min-height:600px}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:56px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.logo{font-size:17px;font-weight:700;letter-spacing:-.5px}
+.logo span{color:var(--accent)}
+.topbar-right{display:flex;gap:8px;align-items:center}
+.user-pill{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px 5px 6px;font-size:12px}
+.avatar{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#0e0e10;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* LAYOUT */
+.main{display:flex;flex:1;min-height:0}
+.sidebar{width:190px;border-right:1px solid var(--border);padding:16px 0;background:var(--surface);flex-shrink:0}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 18px;cursor:pointer;color:var(--muted);font-size:13px;font-weight:500;border-left:2px solid transparent;transition:all .15s}
+.nav-item:hover{color:var(--text);background:var(--surface2)}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:#6ee7b708}
+.nav-item i{font-size:15px}
+.content{flex:1;padding:24px;overflow:auto;min-width:0}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px}
+.stat-label{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.stat-val{font-size:22px;font-weight:700;font-family:var(--mono)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#0e0e10}
+.btn-primary:hover{background:#a7f3d0}
+.btn-danger{background:#f8717118;color:var(--danger);border:1px solid #f8717128}
+.btn-danger:hover{background:#f8717130}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-amber{background:#f59e0b18;color:var(--accent2);border:1px solid #f59e0b28}
+.btn-amber:hover{background:#f59e0b28}
+.btn-google{background:#fff;color:#3c4043;font-weight:600;gap:10px;padding:10px 20px;font-size:14px;border-radius:8px;border:1px solid #dadce0}
+.btn-google:hover{background:#f8f9fa;box-shadow:0 2px 8px #0002}
+
+/* TABLE */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.page-title{font-size:18px;font-weight:700}
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.table-toolbar{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:6px 10px;flex:1;min-width:160px;max-width:260px}
+.search-box input{background:transparent;border:none;color:var(--text);font-family:var(--font);font-size:13px;outline:none;width:100%}
+.search-box input::placeholder{color:var(--muted)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+thead{background:var(--surface2)}
+th{text-align:left;padding:9px 12px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #1e1e26;font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#ffffff04}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-purchase{background:#3b82f618;color:var(--info)}
+.badge-sale{background:#6ee7b718;color:var(--accent)}
+.actions{display:flex;gap:5px}
+.empty-state{text-align:center;padding:44px 20px;color:var(--muted)}
+.empty-state i{font-size:32px;display:block;margin-bottom:8px;opacity:.35}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:#00000088;display:flex;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(3px)}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;width:500px;max-width:96vw;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px #00000070}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border)}
+.modal-title{font-size:15px;font-weight:700}
+.modal-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:4px}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:22px}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+input[type=text],input[type=number],input[type=date],select{background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:var(--font);font-size:13px;padding:8px 11px;outline:none;transition:border .15s;width:100%}
+input:focus,select:focus{border-color:var(--accent)}
+select option{background:var(--surface2)}
+.hint{font-size:11px;color:var(--muted);margin-top:10px;display:flex;align-items:center;gap:5px}
+
+/* SETUP SCREEN */
+.setup-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:40px 20px;text-align:center}
+.setup-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px;max-width:480px;width:100%}
+.setup-icon{width:56px;height:56px;background:#6ee7b720;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:26px;color:var(--accent)}
+.setup-title{font-size:22px;font-weight:700;margin-bottom:8px}
+.setup-sub{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:28px}
+.setup-divider{height:1px;background:var(--border);margin:24px 0}
+.cfg-row{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;text-align:left}
+.step-list{text-align:left;margin-bottom:24px}
+.step-row{display:flex;gap:12px;margin-bottom:16px;align-items:flex-start}
+.step-dot{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#0e0e10;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-text{font-size:13px;color:var(--muted);line-height:1.6}
+.step-text strong{color:var(--text)}
+.code{font-family:var(--mono);font-size:11px;background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:2px 7px;color:var(--accent)}
+
+/* LOADING */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px;color:var(--muted);gap:12px}
+.spinner{width:22px;height:22px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* CONFIRM */
+.confirm-overlay{position:fixed;inset:0;background:#00000088;display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(2px)}
+.confirm-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px 24px;width:340px;text-align:center}
+.confirm-box h3{font-size:15px;margin-bottom:8px}
+.confirm-box p{color:var(--muted);font-size:13px;margin-bottom:20px}
+.confirm-actions{display:flex;justify-content:center;gap:10px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:500;z-index:999;transform:translateY(60px);opacity:0;transition:all .22s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:var(--accent);color:#0e0e10}
+.toast.error{background:var(--danger);color:#fff}
+
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;background:#6ee7b718;color:var(--accent);margin-left:6px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- SETUP SCREEN (shown before OAuth) -->
+<div id="setupScreen" style="display:flex;flex-direction:column;flex:1">
+  <div class="topbar">
+    <div class="logo">ledger<span>.</span></div>
+  </div>
+  <div class="setup-screen">
+    <div class="setup-card">
+      <div class="setup-icon"><i class="ti ti-table" aria-hidden="true"></i></div>
+      <div class="setup-title">Connect Your Google Sheet</div>
+      <div class="setup-sub">Enter your Google OAuth Client ID and Spreadsheet ID below, then sign in with Google to get full read & write access.</div>
+
+      <div class="step-list">
+        <div class="step-row"><div class="step-dot">1</div><div class="step-text"><strong>Get OAuth Client ID</strong> — Go to <strong>console.cloud.google.com</strong> → APIs & Services → Credentials → Create Credentials → <strong>OAuth 2.0 Client ID</strong>. Choose <strong>Web application</strong>. Add <span class="code">https://ledger.app</span> as an Authorised JS Origin (or your domain).</div></div>
+        <div class="step-row"><div class="step-dot">2</div><div class="step-text"><strong>Enable Sheets API</strong> — APIs & Services → Library → search <strong>Google Sheets API</strong> → Enable.</div></div>
+        <div class="step-row"><div class="step-dot">3</div><div class="step-text"><strong>Get Spreadsheet ID</strong> — Open your Google Sheet. Copy the ID from the URL between <span class="code">/d/</span> and <span class="code">/edit</span>.</div></div>
+        <div class="step-row"><div class="step-dot">4</div><div class="step-text"><strong>Sheet tab names</strong> — Make sure you have two tabs named exactly <span class="code">Purchases</span> and <span class="code">Sales</span> (or enter your names below).</div></div>
+      </div>
+
+      <div class="cfg-row"><label>OAuth Client ID</label><input type="text" id="cfg-client-id" placeholder="xxxxxxxxxxxx.apps.googleusercontent.com"></div>
+      <div class="cfg-row"><label>Spreadsheet ID</label><input type="text" id="cfg-sheet-id" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
+        <div class="cfg-row" style="margin-bottom:0"><label>Purchase Tab Name</label><input type="text" id="cfg-p-sheet" value="Purchases"></div>
+        <div class="cfg-row" style="margin-bottom:0"><label>Sales Tab Name</label><input type="text" id="cfg-s-sheet" value="Sales"></div>
+      </div>
+
+      <button class="btn btn-google" onclick="startOAuth()" style="width:100%;justify-content:center">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Sign in with Google
+      </button>
+      <p style="font-size:11px;color:var(--muted);margin-top:14px">Your credentials stay in your browser only. We never store them on any server.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP (shown after OAuth) -->
+<div id="mainApp" style="display:none;flex-direction:column;flex:1">
+  <div class="topbar">
+    <div class="logo">ledger<span>.</span></div>
+    <div class="topbar-right">
+      <button class="btn btn-amber btn-sm" onclick="exportCSV('purchases')"><i class="ti ti-file-export" aria-hidden="true"></i> Export Purchases</button>
+      <button class="btn btn-amber btn-sm" onclick="exportCSV('sales')"><i class="ti ti-file-export" aria-hidden="true"></i> Export Sales</button>
+      <div class="user-pill">
+        <div class="avatar" id="userAvatar">?</div>
+        <span id="userName" style="font-size:12px;color:var(--muted)">Signed in</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="signOut()"><i class="ti ti-logout" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="sidebar">
+      <div class="nav-item active" id="nav-dashboard" onclick="switchTab('dashboard')"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Dashboard</div>
+      <div class="nav-item" id="nav-purchases" onclick="switchTab('purchases')"><i class="ti ti-arrow-down-circle" aria-hidden="true"></i> Purchases</div>
+      <div class="nav-item" id="nav-sales" onclick="switchTab('sales')"><i class="ti ti-arrow-up-circle" aria-hidden="true"></i> Sales</div>
+    </div>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div id="page-dashboard">
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-label">Total Purchases</div><div class="stat-val" id="s-purchases" style="color:var(--accent2)">—</div></div>
+          <div class="stat-card"><div class="stat-label">Total Sales</div><div class="stat-val" id="s-sales" style="color:var(--accent)">—</div></div>
+          <div class="stat-card"><div class="stat-label">Net Profit</div><div class="stat-val" id="s-profit">—</div></div>
+          <div class="stat-card"><div class="stat-label">Total Entries</div><div class="stat-val" id="s-entries">—</div></div>
+        </div>
+        <div class="page-header">
+          <div class="page-title">Recent Activity</div>
+          <button class="btn btn-ghost btn-sm" onclick="loadAllData()"><i class="ti ti-refresh" aria-hidden="true"></i> Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <div id="dashboard-content"><div class="loading"><div class="spinner"></div><span>Loading from Google Sheets…</span></div></div>
+        </div>
+      </div>
+
+      <!-- PURCHASES -->
+      <div id="page-purchases" style="display:none">
+        <div class="page-header">
+          <div class="page-title">Purchases</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost btn-sm" onclick="loadAllData()"><i class="ti ti-refresh" aria-hidden="true"></i> Refresh</button>
+            <button class="btn btn-primary" onclick="openModal('purchase')"><i class="ti ti-plus" aria-hidden="true"></i> Add Purchase</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <div class="search-box"><i class="ti ti-search" style="color:var(--muted);font-size:14px" aria-hidden="true"></i><input type="text" placeholder="Search…" id="search-purchases" oninput="renderPurchases()"></div>
+            <span id="p-count" style="font-size:12px;color:var(--muted)"></span>
+          </div>
+          <div id="purchases-content"><div class="empty-state"><i class="ti ti-inbox"></i>Loading…</div></div>
+        </div>
+      </div>
+
+      <!-- SALES -->
+      <div id="page-sales" style="display:none">
+        <div class="page-header">
+          <div class="page-title">Sales</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost btn-sm" onclick="loadAllData()"><i class="ti ti-refresh" aria-hidden="true"></i> Refresh</button>
+            <button class="btn btn-primary" onclick="openModal('sale')"><i class="ti ti-plus" aria-hidden="true"></i> Add Sale</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <div class="search-box"><i class="ti ti-search" style="color:var(--muted);font-size:14px" aria-hidden="true"></i><input type="text" placeholder="Search…" id="search-sales" oninput="renderSales()"></div>
+            <span id="s-count" style="font-size:12px;color:var(--muted)"></span>
+          </div>
+          <div id="sales-content"><div class="empty-state"><i class="ti ti-inbox"></i>Loading…</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="entryModal" style="display:none">
+<div class="modal">
+  <div class="modal-header">
+    <div class="modal-title" id="modalTitle">Add Purchase</div>
+    <button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="modal-body">
+    <div class="form-grid">
+      <div class="form-group"><label>Date</label><input type="date" id="f-date"></div>
+      <div class="form-group"><label id="f-vc-label">Vendor</label><input type="text" id="f-vendor" placeholder="Name"></div>
+      <div class="form-group full"><label>Item / Description</label><input type="text" id="f-item" placeholder="Product or service"></div>
+      <div class="form-group"><label>Quantity</label><input type="number" id="f-qty" placeholder="0" min="0" step="any" oninput="calcAmt()"></div>
+      <div class="form-group"><label>Rate (per unit)</label><input type="number" id="f-rate" placeholder="0.00" min="0" step="any" oninput="calcAmt()"></div>
+      <div class="form-group full"><label>Amount ₹</label><input type="number" id="f-amount" placeholder="0.00" step="any"></div>
+    </div>
+    <p class="hint"><i class="ti ti-info-circle" aria-hidden="true"></i> Amount auto-fills from Qty × Rate. You can override it.</p>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="submitEntry()"><i class="ti ti-check" aria-hidden="true"></i> <span id="submitLabel">Save</span></button>
+  </div>
+</div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="confirm-overlay" id="confirmModal" style="display:none">
+<div class="confirm-box">
+  <h3>Delete this entry?</h3>
+  <p>This will permanently remove the row from your Google Sheet.</p>
+  <div class="confirm-actions">
+    <button class="btn btn-ghost" onclick="closeConfirm()">Cancel</button>
+    <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Google Identity Services -->
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+let cfg = {};
+let accessToken = null;
+let tokenClient = null;
+let sheetData = { purchases: [], sales: [] };
+let editState = null;
+let pendingDelete = null;
+
+// ── OAUTH ──────────────────────────────────────────────────────────
+function startOAuth() {
+  cfg.clientId = document.getElementById('cfg-client-id').value.trim();
+  cfg.sheetId  = document.getElementById('cfg-sheet-id').value.trim();
+  cfg.pSheet   = document.getElementById('cfg-p-sheet').value.trim() || 'Purchases';
+  cfg.sSheet   = document.getElementById('cfg-s-sheet').value.trim() || 'Sales';
+  if (!cfg.clientId || !cfg.sheetId) { showToast('Please fill in Client ID and Spreadsheet ID', 'error'); return; }
+  localStorage.setItem('ledger_cfg', JSON.stringify(cfg));
+
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: cfg.clientId,
+    scope: 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/userinfo.profile',
+    callback: onTokenReceived,
+  });
+  tokenClient.requestAccessToken();
+}
+
+function onTokenReceived(resp) {
+  if (resp.error) { showToast('Sign-in failed: ' + resp.error, 'error'); return; }
+  accessToken = resp.access_token;
+  localStorage.setItem('ledger_token', accessToken);
+  fetchUserInfo();
+  showMainApp();
+  loadAllData();
+}
+
+function fetchUserInfo() {
+  fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+    headers: { Authorization: 'Bearer ' + accessToken }
+  }).then(r => r.json()).then(u => {
+    document.getElementById('userAvatar').textContent = (u.name||'?')[0].toUpperCase();
+    document.getElementById('userName').textContent = u.name || 'Signed in';
+  }).catch(() => {});
+}
+
+function showMainApp() {
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'flex';
+}
+
+function signOut() {
+  accessToken = null;
+  localStorage.removeItem('ledger_token');
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('setupScreen').style.display = 'flex';
+  showToast('Signed out', 'success');
+}
+
+// ── SHEETS API ─────────────────────────────────────────────────────
+async function sheetsGet(range) {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${cfg.sheetId}/values/${encodeURIComponent(range)}`;
+  const r = await fetch(url, { headers: { Authorization: 'Bearer ' + accessToken } });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message);
+  return j.values || [];
+}
+
+async function sheetsAppend(range, values) {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${cfg.sheetId}/values/${encodeURIComponent(range)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ range, majorDimension: 'ROWS', values })
+  });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message);
+  return j;
+}
+
+async function sheetsUpdate(range, values) {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${cfg.sheetId}/values/${encodeURIComponent(range)}?valueInputOption=USER_ENTERED`;
+  const r = await fetch(url, {
+    method: 'PUT',
+    headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ range, majorDimension: 'ROWS', values })
+  });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message);
+  return j;
+}
+
+async function getSheetIdByName(name) {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${cfg.sheetId}`;
+  const r = await fetch(url, { headers: { Authorization: 'Bearer ' + accessToken } });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message);
+  const sheet = j.sheets.find(s => s.properties.title === name);
+  if (!sheet) throw new Error('Sheet tab "' + name + '" not found');
+  return sheet.properties.sheetId;
+}
+
+async function sheetsDeleteRow(sheetTabId, rowIndex) {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${cfg.sheetId}:batchUpdate`;
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId: sheetTabId, dimension: 'ROWS', startIndex: rowIndex - 1, endIndex: rowIndex } } }] })
+  });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message);
+  return j;
+}
+
+// ── DATA ───────────────────────────────────────────────────────────
+async function loadAllData() {
+  try {
+    const [pRows, sRows] = await Promise.all([
+      sheetsGet(cfg.pSheet + '!A:F'),
+      sheetsGet(cfg.sSheet + '!A:F')
+    ]);
+    const parse = rows => rows.slice(1).map((r, i) => ({
+      rowNum: i + 2,
+      date: r[0]||'', vendor: r[1]||'', item: r[2]||'',
+      qty: r[3]||'', rate: r[4]||'', amount: r[5]||''
+    }));
+    sheetData.purchases = parse(pRows);
+    sheetData.sales     = parse(sRows);
+    renderAll();
+    showToast('Data loaded from Google Sheets', 'success');
+  } catch(e) {
+    showToast('Error loading data: ' + e.message, 'error');
+  }
+}
+
+function renderAll() { renderDashboard(); renderPurchases(); renderSales(); }
+
+// ── DASHBOARD ──────────────────────────────────────────────────────
+function renderDashboard() {
+  const sum = rows => rows.reduce((a,r) => a + (parseFloat(r.amount)||0), 0);
+  const tp = sum(sheetData.purchases), ts = sum(sheetData.sales), profit = ts - tp;
+  document.getElementById('s-purchases').textContent = fmt(tp);
+  document.getElementById('s-sales').textContent     = fmt(ts);
+  const pe = document.getElementById('s-profit');
+  pe.textContent = fmt(profit);
+  pe.style.color = profit >= 0 ? 'var(--accent)' : 'var(--danger)';
+  document.getElementById('s-entries').textContent = sheetData.purchases.length + sheetData.sales.length;
+
+  const all = [
+    ...sheetData.purchases.map(r => ({...r, _type:'purchase'})),
+    ...sheetData.sales.map(r => ({...r, _type:'sale'}))
+  ].sort((a,b) => b.date.localeCompare(a.date)).slice(0,14);
+
+  const el = document.getElementById('dashboard-content');
+  if (!all.length) { el.innerHTML = '<div class="empty-state"><i class="ti ti-chart-bar"></i>No data yet. Add purchases or sales to get started.</div>'; return; }
+  el.innerHTML = `<table><colgroup><col style="width:90px"><col style="width:72px"><col><col style="width:120px"><col style="width:70px"><col style="width:105px"></colgroup>
+    <thead><tr><th>Date</th><th>Type</th><th>Item</th><th>Vendor/Customer</th><th>Qty</th><th>Amount</th></tr></thead>
+    <tbody>${all.map(r=>`<tr>
+      <td class="mono" style="font-size:12px">${r.date}</td>
+      <td><span class="badge badge-${r._type}">${r._type==='purchase'?'Buy':'Sell'}</span></td>
+      <td title="${r.item}">${r.item}</td>
+      <td title="${r.vendor}">${r.vendor}</td>
+      <td class="mono">${r.qty}</td>
+      <td class="mono" style="color:${r._type==='sale'?'var(--accent)':'var(--accent2)'}">${fmtNum(r.amount)}</td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+// ── PURCHASES ──────────────────────────────────────────────────────
+function renderPurchases() {
+  const q = (document.getElementById('search-purchases').value||'').toLowerCase();
+  const rows = sheetData.purchases.filter(r => !q || [r.date,r.vendor,r.item].join(' ').toLowerCase().includes(q));
+  document.getElementById('p-count').textContent = rows.length + ' record' + (rows.length!==1?'s':'');
+  const el = document.getElementById('purchases-content');
+  if (!rows.length) { el.innerHTML='<div class="empty-state"><i class="ti ti-inbox"></i>No purchases found.</div>'; return; }
+  el.innerHTML = `<table><colgroup><col style="width:95px"><col><col><col style="width:60px"><col style="width:90px"><col style="width:105px"><col style="width:90px"></colgroup>
+    <thead><tr><th>Date</th><th>Vendor</th><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th><th>Actions</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr>
+      <td class="mono" style="font-size:12px">${r.date}</td>
+      <td title="${r.vendor}">${r.vendor}</td>
+      <td title="${r.item}">${r.item}</td>
+      <td class="mono">${r.qty}</td>
+      <td class="mono">${fmtNum(r.rate)}</td>
+      <td class="mono" style="color:var(--accent2)">${fmtNum(r.amount)}</td>
+      <td><div class="actions">
+        <button class="btn btn-ghost btn-sm" onclick="editRow('purchase',${r.rowNum})" title="Edit"><i class="ti ti-edit" aria-hidden="true"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete('purchase',${r.rowNum})" title="Delete"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </div></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+// ── SALES ──────────────────────────────────────────────────────────
+function renderSales() {
+  const q = (document.getElementById('search-sales').value||'').toLowerCase();
+  const rows = sheetData.sales.filter(r => !q || [r.date,r.vendor,r.item].join(' ').toLowerCase().includes(q));
+  document.getElementById('s-count').textContent = rows.length + ' record' + (rows.length!==1?'s':'');
+  const el = document.getElementById('sales-content');
+  if (!rows.length) { el.innerHTML='<div class="empty-state"><i class="ti ti-inbox"></i>No sales found.</div>'; return; }
+  el.innerHTML = `<table><colgroup><col style="width:95px"><col><col><col style="width:60px"><col style="width:90px"><col style="width:105px"><col style="width:90px"></colgroup>
+    <thead><tr><th>Date</th><th>Customer</th><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th><th>Actions</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr>
+      <td class="mono" style="font-size:12px">${r.date}</td>
+      <td title="${r.vendor}">${r.vendor}</td>
+      <td title="${r.item}">${r.item}</td>
+      <td class="mono">${r.qty}</td>
+      <td class="mono">${fmtNum(r.rate)}</td>
+      <td class="mono" style="color:var(--accent)">${fmtNum(r.amount)}</td>
+      <td><div class="actions">
+        <button class="btn btn-ghost btn-sm" onclick="editRow('sale',${r.rowNum})" title="Edit"><i class="ti ti-edit" aria-hidden="true"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete('sale',${r.rowNum})" title="Delete"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </div></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+// ── MODAL ──────────────────────────────────────────────────────────
+function openModal(type) {
+  editState = { type, rowNum: null };
+  document.getElementById('modalTitle').textContent = type==='purchase' ? 'Add Purchase' : 'Add Sale';
+  document.getElementById('f-vc-label').textContent = type==='purchase' ? 'Vendor' : 'Customer';
+  document.getElementById('submitLabel').textContent = 'Save';
+  document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+  ['f-vendor','f-item','f-qty','f-rate','f-amount'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('entryModal').style.display = 'flex';
+  setTimeout(() => document.getElementById('f-vendor').focus(), 80);
+}
+
+function editRow(type, rowNum) {
+  const arr = type==='purchase' ? sheetData.purchases : sheetData.sales;
+  const r = arr.find(x => x.rowNum === rowNum);
+  if (!r) return;
+  editState = { type, rowNum };
+  document.getElementById('modalTitle').textContent = 'Edit ' + (type==='purchase'?'Purchase':'Sale');
+  document.getElementById('f-vc-label').textContent = type==='purchase' ? 'Vendor' : 'Customer';
+  document.getElementById('submitLabel').textContent = 'Update';
+  document.getElementById('f-date').value   = r.date;
+  document.getElementById('f-vendor').value = r.vendor;
+  document.getElementById('f-item').value   = r.item;
+  document.getElementById('f-qty').value    = r.qty;
+  document.getElementById('f-rate').value   = r.rate;
+  document.getElementById('f-amount').value = r.amount;
+  document.getElementById('entryModal').style.display = 'flex';
+}
+
+function closeModal() { document.getElementById('entryModal').style.display='none'; }
+
+function calcAmt() {
+  const q = parseFloat(document.getElementById('f-qty').value)||0;
+  const r = parseFloat(document.getElementById('f-rate').value)||0;
+  if (q && r) document.getElementById('f-amount').value = (q*r).toFixed(2);
+}
+
+async function submitEntry() {
+  const date   = document.getElementById('f-date').value;
+  const vendor = document.getElementById('f-vendor').value.trim();
+  const item   = document.getElementById('f-item').value.trim();
+  const qty    = document.getElementById('f-qty').value.trim();
+  const rate   = document.getElementById('f-rate').value.trim();
+  const amount = document.getElementById('f-amount').value.trim();
+  if (!date||!vendor||!item||!qty||!amount) { showToast('Please fill all required fields','error'); return; }
+
+  const sheetName = editState.type==='purchase' ? cfg.pSheet : cfg.sSheet;
+  const values = [[date, vendor, item, qty, rate, amount]];
+
+  try {
+    if (editState.rowNum) {
+      const range = `${sheetName}!A${editState.rowNum}:F${editState.rowNum}`;
+      await sheetsUpdate(range, values);
+      showToast('Row updated in Google Sheets!', 'success');
+    } else {
+      // Ensure header row exists
+      const existing = await sheetsGet(sheetName + '!A1:F1');
+      if (!existing.length) {
+        const header = editState.type==='purchase'
+          ? [['Date','Vendor','Item','Qty','Rate','Amount']]
+          : [['Date','Customer','Item','Qty','Rate','Amount']];
+        await sheetsUpdate(sheetName + '!A1:F1', header);
+      }
+      await sheetsAppend(sheetName + '!A:F', values);
+      showToast('Entry added to Google Sheets!', 'success');
+    }
+    closeModal();
+    await loadAllData();
+  } catch(e) {
+    showToast('Error: ' + e.message, 'error');
+  }
+}
+
+// ── DELETE ─────────────────────────────────────────────────────────
+function confirmDelete(type, rowNum) {
+  pendingDelete = { type, rowNum };
+  document.getElementById('confirmModal').style.display='flex';
+}
+function closeConfirm() { document.getElementById('confirmModal').style.display='none'; pendingDelete=null; }
+
+document.getElementById('confirmDeleteBtn').onclick = async function() {
+  if (!pendingDelete) return;
+  const sheetName = pendingDelete.type==='purchase' ? cfg.pSheet : cfg.sSheet;
+  try {
+    const tabId = await getSheetIdByName(sheetName);
+    await sheetsDeleteRow(tabId, pendingDelete.rowNum);
+    closeConfirm();
+    showToast('Row deleted from Google Sheets!', 'success');
+    await loadAllData();
+  } catch(e) {
+    closeConfirm();
+    showToast('Delete error: ' + e.message, 'error');
+  }
+};
+
+// ── EXPORT ─────────────────────────────────────────────────────────
+function exportCSV(type) {
+  const rows = type==='purchases' ? sheetData.purchases : sheetData.sales;
+  if (!rows.length) { showToast('No ' + type + ' to export','error'); return; }
+  const header = ['Date','Vendor/Customer','Item','Qty','Rate','Amount'];
+  const csv = [header.join(','), ...rows.map(r=>[r.date,'"'+r.vendor+'"','"'+r.item+'"',r.qty,r.rate,r.amount].join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download = type + '_' + new Date().toISOString().split('T')[0] + '.csv';
+  a.click();
+  showToast('Exported ' + type + ' CSV!','success');
+}
+
+// ── HELPERS ────────────────────────────────────────────────────────
+function switchTab(tab) {
+  ['dashboard','purchases','sales'].forEach(t => {
+    document.getElementById('page-'+t).style.display = t===tab ? '' : 'none';
+    document.getElementById('nav-'+t).className = 'nav-item' + (t===tab?' active':'');
+  });
+}
+
+function fmt(n) { return '₹'+(parseFloat(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtNum(v) { const n=parseFloat(v); return isNaN(n)?v:n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast '+type;
+  setTimeout(()=>t.classList.add('show'),10);
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Escape'){closeModal();closeConfirm();} });
+
+// Restore config
+try { const s=localStorage.getItem('ledger_cfg'); if(s) cfg=JSON.parse(s); } catch(e){}
+</script>
+</body>
+</html>
